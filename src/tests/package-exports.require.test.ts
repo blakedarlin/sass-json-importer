@@ -10,22 +10,29 @@ const packageRoot = path.resolve(
 );
 
 describe('CommonJS require via package exports', () => {
-	let tempDir: string;
+	let temporaryDirectory: string;
 	let consumerScript: string;
 
 	beforeAll(() => {
 		execSync('npm run build', { cwd: packageRoot, stdio: 'pipe' });
 
-		tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sji-cjs-'));
-		const scopedDir = path.join(tempDir, 'node_modules', '@blakedarlin');
-		fs.mkdirSync(scopedDir, { recursive: true });
-		fs.symlinkSync(packageRoot, path.join(scopedDir, 'sass-json-importer'));
+		temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'sji-cjs-'));
+		const scopedDirectory = path.join(
+			temporaryDirectory,
+			'node_modules',
+			'@blakedarlin',
+		);
+		fs.mkdirSync(scopedDirectory, { recursive: true });
+		fs.symlinkSync(
+			packageRoot,
+			path.join(scopedDirectory, 'sass-json-importer'),
+		);
 		fs.symlinkSync(
 			path.join(packageRoot, 'node_modules', 'tiny-jsonc'),
-			path.join(tempDir, 'node_modules', 'tiny-jsonc'),
+			path.join(temporaryDirectory, 'node_modules', 'tiny-jsonc'),
 		);
 
-		consumerScript = path.join(tempDir, 'consumer.cjs');
+		consumerScript = path.join(temporaryDirectory, 'consumer.cjs');
 		fs.writeFileSync(
 			consumerScript,
 			/* javascript */ `
@@ -44,13 +51,13 @@ process.stdout.write(JSON.stringify(result));
 	});
 
 	afterAll(() => {
-		fs.rmSync(tempDir, { recursive: true, force: true });
+		fs.rmSync(temporaryDirectory, { recursive: true, force: true });
 	});
 
 	it('require() returns the importer factory as a callable function', () => {
 		const output = execFileSync(process.execPath, [consumerScript], {
 			encoding: 'utf8',
-			cwd: tempDir,
+			cwd: temporaryDirectory,
 		});
 		const result = JSON.parse(output) as {
 			typeofExport: string;
@@ -67,7 +74,7 @@ process.stdout.write(JSON.stringify(result));
 	it('require() does not require accessing .default', () => {
 		const output = execFileSync(process.execPath, [consumerScript], {
 			encoding: 'utf8',
-			cwd: tempDir,
+			cwd: temporaryDirectory,
 		});
 		const result = JSON.parse(output) as { hasDefault: boolean };
 

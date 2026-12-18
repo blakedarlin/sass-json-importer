@@ -5,6 +5,8 @@ import {
 	Exception as SassException,
 } from 'sass-embedded';
 
+const NULL_BYTE = '\u{0}';
+
 describe('ImporterOptions - loadPaths', () => {
 	it('adds containing folder to loadPaths', () => {
 		const jsonImporter = new JsonImporter();
@@ -85,7 +87,7 @@ describe('ImporterOptions - loadPaths', () => {
 	it('skips paths with invalid characters, without throwing an error', () => {
 		const jsonImporter = new JsonImporter({
 			loadPaths: [
-				'./src/tests/fixtures\u{0}',
+				`./src/tests/fixtures${NULL_BYTE}`,
 				'./src/tests/fixtures:',
 				'./src/tests/fixtures',
 			],

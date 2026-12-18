@@ -33,9 +33,7 @@ describe('Import type test (JSON)', () => {
 			`@use "strings.json"; body { content: strings.$css; }`,
 			sassOptions,
 		);
-		expect(result.css).toContain(
-			'content: "&:hover { color: red; }"',
-		);
+		expect(result.css).toContain('content: "&:hover { color: red; }"');
 	});
 
 	it('imports empty strings correctly', async () => {
